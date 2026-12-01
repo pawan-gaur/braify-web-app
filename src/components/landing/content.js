@@ -132,75 +132,7 @@ export const FEATURE_GRID = [
   { icon: 'M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z', title: 'Template Sharing',     desc: 'Share templates across organisations for collaboration. Controlled visibility with org-level permissions.', color: '#2F5BF0' },
 ]
 
-/* ─── Pricing plans ─────────────────────────────────────────────────────── */
-export const PLANS = [
-  {
-    name: 'Starter',
-    badge: 'Free',
-    badgeColor: 'bg-emerald-100 text-emerald-700',
-    price: '$0',
-    period: 'forever',
-    highlight: false,
-    desc: 'Everything you need to get started with document automation.',
-    cta: 'Get started free',
-    ctaStyle: 'bg-gray-900 text-white hover:bg-gray-800',
-    features: [
-      // Limits mirror SubscriptionPlan.FREE (backend) — keep in sync.
-      { text: 'PDF & email template builders', included: true },
-      { text: 'E-signature with signer inbox', included: true },
-      { text: '50 documents / month (PDFs generated, e-sign sent, files uploaded)', included: true },
-      { text: '512 MB managed file storage', included: true },
-      { text: '3 team members', included: true },
-      { text: 'REST API — 1,000 calls / month', included: true },
-      { text: 'Version history & audit log', included: true },
-      { text: 'Analytics dashboard', included: true },
-      { text: 'Priority support', included: false },
-    ],
-  },
-  {
-    name: 'Pro',
-    badge: '14-day free trial',
-    badgeColor: 'bg-brand-100 text-brand-700',
-    price: '$29',
-    period: '/month',
-    highlight: true,
-    desc: 'Higher limits for growing teams sending documents every day.',
-    cta: 'Start free trial',
-    ctaStyle: 'bg-brand text-white hover:bg-brand-hover',
-    features: [
-      // Limits mirror SubscriptionPlan.PROFESSIONAL (backend) — keep in sync.
-      { text: 'Everything in Starter', included: true },
-      { text: '500 documents / month', included: true },
-      { text: '5 GB managed file storage', included: true },
-      { text: 'Up to 25 team members', included: true },
-      { text: 'REST API — 10,000 calls / month', included: true },
-      { text: 'Bulk email campaigns & bulk e-sign', included: true },
-      { text: 'Role-based feature access', included: true },
-      { text: 'Priority support', included: false },
-    ],
-  },
-  {
-    name: 'Enterprise',
-    badge: 'Custom',
-    badgeColor: 'bg-cyan-50 text-cyan-800',
-    price: 'Custom',
-    period: 'pricing',
-    highlight: false,
-    desc: 'Unlimited usage, your own storage and assisted onboarding for large organisations.',
-    cta: 'Contact sales',
-    ctaStyle: 'bg-white text-gray-900 border border-gray-300 hover:bg-gray-50',
-    features: [
-      // Limits mirror SubscriptionPlan.ENTERPRISE (backend) — keep in sync.
-      { text: 'Everything in Pro', included: true },
-      { text: 'Unlimited documents, team members & API calls', included: true },
-      { text: 'Use your own cloud bucket (AWS, Azure or GCP)', included: true },
-      { text: 'Tamper-evident audit log with export', included: true },
-      { text: 'Template sharing across organisations', included: true },
-      { text: 'Assisted onboarding & migration', included: true },
-      { text: 'Priority support', included: true },
-    ],
-  },
-]
+/* Pricing plans, prices and the price list live in src/utils/plans.js (single source). */
 
 /* Feature-page slug (crawlable internal link) + diagram channel per tab/card. */
 export const FEATURE_SLUGS = {
@@ -217,7 +149,7 @@ export const FEATURE_SLUGS = {
 
 /* ─── Hero announcement + microcopy ─────────────────────────────────────── */
 export const ANNOUNCEMENT = 'New: instant sign-up, signer inbox & managed file storage'
-export const HERO_NOTES = ['No credit card required', 'Free plan available', '14-day Pro trial']
+export const HERO_NOTES = ['No credit card required', 'Free plan available', '14-day Team trial']
 
 /* ─── Social proof ──────────────────────────────────────────────────────── */
 /* Real customers (logos self-hosted in /public/clients), shown first in the strip. */
@@ -254,15 +186,19 @@ export const ROLES = [
 
 /* ─── Pricing notes + FAQ ───────────────────────────────────────────────── */
 export const BILLING_NOTES = [
-  { icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', text: 'No credit card required for Starter' },
+  { icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', text: '14-day Team trial — no credit card' },
   { icon: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15', text: 'Cancel or change plan anytime' },
-  { icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', text: 'Secure billing via Stripe' },
+  { icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z', text: 'Annual billing saves 20%' },
+  { icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', text: 'Secure card billing via Stripe' },
 ]
 
 export const FAQ = [
-  { q: 'What counts as a document?', a: 'Each PDF you generate, e-sign document you send and file you upload counts toward your monthly allowance. Drafts that are never sent do not count.' },
-  { q: 'Can I upgrade or downgrade?', a: 'Yes — upgrade any time from Settings → Plan & Billing, and cancel or change your card from the billing portal. You keep Pro until the end of the paid period, and your data is never deleted when you change plan.' },
-  { q: 'Is there a free trial for Pro?', a: 'Yes — every new workspace gets Pro free for 14 days, no card needed. If you don’t subscribe, it moves to the Free plan automatically.' },
+  { q: 'What counts as a PDF or an e-sign document?', a: 'Each PDF you generate counts as one PDF. Each document you send for signature counts as one e-sign document, however many signers it has. Files you upload and drafts you never send don’t count.' },
+  { q: 'What happens when I reach a limit?', a: 'On Free and Starter we ask you to upgrade before you go over. On Team and Business you keep going: extra usage is billed at the price list above, with a safety cap at 5× your plan’s allowance so a runaway integration can’t surprise you.' },
+  { q: 'How does the free trial work?', a: 'Every new workspace gets the Team plan free for 14 days, no card needed. If you don’t subscribe by the end of the trial, it moves to the Free plan automatically — your templates and documents are kept.' },
+  { q: 'How does annual billing work?', a: 'Pay for a year up front and save 20% on the plan price and on extra users. Choose monthly or annual when you subscribe from Settings → Plan & Billing.' },
+  { q: 'Can I pay by invoice or in my currency?', a: 'Business and Enterprise can pay by monthly invoice — bank transfer or M-Pesa as well as card. Price lists in KES, RWF and INR are available on request.' },
+  { q: 'Can I upgrade or downgrade?', a: 'Yes — change plan any time from Settings → Plan & Billing. Downgrades take effect at the end of the paid period, and your data is never deleted when you change plan.' },
 ]
 
 /* ─── Footer ────────────────────────────────────────────────────────────── */

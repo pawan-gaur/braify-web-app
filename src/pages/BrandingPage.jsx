@@ -432,7 +432,7 @@ function RemindersTab({ form, set, saving, onSave, smsAllowed }) {
             <span className="block text-xs text-ink-3 font-normal">
               {smsAllowed
                 ? 'Texts a short signing link to signatories who have a phone number. Uses your SMS provider (Settings → SMS) or the platform default.'
-                : <>SMS reminders are on the Pro plan. <Link to="/settings/billing" className="text-brand font-semibold">Upgrade</Link></>}
+                : <>SMS reminders are on the Team plan and above. <Link to="/settings/billing" className="text-brand font-semibold">Upgrade</Link></>}
             </span>
           </span>
           <button

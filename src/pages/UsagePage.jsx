@@ -6,6 +6,8 @@ import useDocumentTitle from '../hooks/useDocumentTitle'
 import Breadcrumbs from '../components/ui/Breadcrumbs'
 import QuotaProgressBar from '../components/ui/QuotaProgressBar'
 import PlanBadge from '../components/ui/PlanBadge'
+import { Link } from 'react-router-dom'
+import { planLabel } from '../utils/plans'
 
 const CRUMBS = [
   { label: 'Dashboard', to: '/' },
@@ -175,9 +177,16 @@ export default function UsagePage() {
   /* ════════════════════════════════════════════════════════════
      ORG_ADMIN — own organisation quotas + history
      ════════════════════════════════════════════════════════════ */
-  const docsCurrent  = (config?.currentDocsThisMonth ?? 0) + (config?.currentEsignThisMonth ?? 0)
+  // Legacy configs / the legacy Pro plan share one documents pool; the new plans have separate PDF and e-sign allowances.
+  const sharedPool   = config?.maxEsignPerMonth == null
+  const docsCurrent  = sharedPool
+    ? (config?.currentDocsThisMonth ?? 0) + (config?.currentEsignThisMonth ?? 0)
+    : (config?.currentDocsThisMonth ?? 0)
+  const esignCurrent = config?.currentEsignThisMonth ?? 0
   const apiCurrent   = config?.currentApiCallsThisMonth ?? 0
   const emailCurrent = config?.currentEmailsThisMonth ?? 0
+  const overage      = !!config?.allowOverage
+  const usersLimit   = config?.maxUsers === -1 && config?.includedUsers > 0 ? config.includedUsers : (config?.maxUsers ?? -1)
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-8">
@@ -201,22 +210,26 @@ export default function UsagePage() {
           </h2>
           {config?.subscriptionPlan && (
             <span className="text-[11px] text-gray-400">
-              Plan: <span className="font-semibold text-gray-600 dark:text-gray-300">{config.subscriptionPlan}</span>
+              Plan: <span className="font-semibold text-gray-600 dark:text-gray-300">{planLabel(config.subscriptionPlan)}</span>
             </span>
           )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <QuotaProgressBar label="Users"
-            current={config?.currentUsers ?? 0} limit={config?.maxUsers ?? -1} />
-          <QuotaProgressBar label="Documents / month"
-            current={docsCurrent} limit={config?.maxDocsPerMonth ?? -1} />
+          <QuotaProgressBar label={usersLimit === config?.includedUsers && config?.maxUsers === -1 ? 'Users (included in plan)' : 'Users'}
+            current={config?.currentUsers ?? 0} limit={usersLimit} overage={config?.maxUsers === -1} />
+          <QuotaProgressBar label={sharedPool ? 'Documents / month (PDFs + e-sign)' : 'PDFs generated / month'}
+            current={docsCurrent} limit={config?.maxDocsPerMonth ?? -1} overage={overage} />
+          {!sharedPool && (
+            <QuotaProgressBar label="E-sign documents / month"
+              current={esignCurrent} limit={config?.maxEsignPerMonth ?? -1} overage={overage} />
+          )}
           <QuotaProgressBar label="Storage"
-            current={config?.currentStorageMb ?? 0} limit={config?.maxStorageMb ?? -1} unit=" MB" />
+            current={config?.currentStorageMb ?? 0} limit={config?.maxStorageMb ?? -1} unit=" MB" overage={overage} />
           <QuotaProgressBar label="API calls / month"
-            current={apiCurrent} limit={config?.maxApiCallsPerMonth ?? -1} />
+            current={apiCurrent} limit={config?.maxApiCallsPerMonth ?? -1} overage={overage} />
           <QuotaProgressBar label="Emails sent / month (incl. CC, e-sign & system emails)"
-            current={emailCurrent} limit={-1} />
+            current={emailCurrent} limit={config?.maxEmailsPerMonth ?? -1} overage />
           {config?.maxSmsPerMonth !== 0 && (
             <QuotaProgressBar label="SMS reminders / month"
               current={config?.currentSmsThisMonth ?? 0} limit={config?.maxSmsPerMonth ?? -1} />
@@ -227,6 +240,7 @@ export default function UsagePage() {
         {config && [
           { current: config.currentUsers,    limit: config.maxUsers },
           { current: docsCurrent,            limit: config.maxDocsPerMonth },
+          { current: esignCurrent,           limit: sharedPool ? -1 : config.maxEsignPerMonth },
           { current: config.currentStorageMb, limit: config.maxStorageMb },
           { current: apiCurrent,             limit: config.maxApiCallsPerMonth },
         ].some(q => q.limit > 0 && q.current / q.limit >= 0.8) && (
@@ -237,7 +251,10 @@ export default function UsagePage() {
                 d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
             </svg>
             <p className="text-xs text-amber-700 dark:text-amber-300">
-              You're approaching one or more quota limits. Contact your platform administrator to upgrade your plan.
+              {overage
+                ? <>You're close to or above one or more allowances. Extra usage is billed from the price list (up to {config.overageCapFactor || 5}× the allowance).{' '}</>
+                : <>You're approaching one or more limits — at the limit you'll need to upgrade to keep going.{' '}</>}
+              <Link to="/settings/billing" className="font-semibold underline">Compare plans</Link>
             </p>
           </div>
         )}

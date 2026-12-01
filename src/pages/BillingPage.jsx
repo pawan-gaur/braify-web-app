@@ -6,19 +6,22 @@ import { useToast } from '../context/ToastContext'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import { fmtDate } from '../utils/date'
 import { getBillingSummary, startCheckout, openBillingPortal } from '../services/api'
+import { PLAN_CATALOG, ENTERPRISE, fmtLimit, fmtStorage } from '../utils/plans'
 import BillingDetailsCard from '../components/invoicing/BillingDetailsCard'
 import MyInvoicesCard from '../components/invoicing/MyInvoicesCard'
 
 const CRUMBS = [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Billing' }]
 
-/* Mirrors SubscriptionPlan (backend) and the public pricing page — keep in sync. */
+/* Plan comparison rows — values from utils/plans.js (mirrors SubscriptionPlan on the backend). */
 const PLAN_ROWS = [
-  ['Documents / month',  '50',     '500',    'Unlimited'],
-  ['Managed storage',    '512 MB', '5 GB',   'Own bucket / unlimited'],
-  ['Team members',       '3',      '25',     'Unlimited'],
-  ['API calls / month',  '1,000',  '10,000', 'Unlimited'],
-  ['Bulk email & bulk e-sign', '—', '✓',     '✓'],
-  ['Priority support',   '—',      '—',      '✓'],
+  ['Users included',        p => `${p.users}${p.extraUser ? ` (+$${p.extraUser.monthly}/extra user)` : ''}`],
+  ['PDFs / month',          p => fmtLimit(p.pdfs)],
+  ['E-sign documents / month', p => fmtLimit(p.esign)],
+  ['Emails / month',        p => fmtLimit(p.emails)],
+  ['API calls / month',     p => fmtLimit(p.apiCalls)],
+  ['Managed storage',       p => fmtStorage(p.storageMb)],
+  ['Bulk send, own email domain, webhooks, SMS', p => (p.key === 'TEAM' || p.key === 'BUSINESS' ? '✓' : '—')],
+  ['Over the allowance',    p => (p.overage ? 'Keeps working — billed per use' : 'Upgrade needed')],
 ]
 
 const STATUS_LABEL = {
@@ -37,7 +40,7 @@ export default function BillingPage() {
   const [params, setParams] = useSearchParams()
   const [data,     setData]     = useState(null)
   const [error,    setError]    = useState(null)
-  const [busy,     setBusy]     = useState(null)   // 'MONTH' | 'YEAR' | 'portal'
+  const [busy,     setBusy]     = useState(null)   // plan key | 'portal'
   const [billingInterval, setBillingInterval] = useState('MONTH')
 
   const load = useCallback(() =>
@@ -51,12 +54,12 @@ export default function BillingPage() {
     if (!outcome) return
     const next = new URLSearchParams(params); next.delete('checkout'); setParams(next, { replace: true })
     if (outcome === 'cancel') { toast.info('Checkout canceled — nothing was charged.'); return }
-    toast.success('Payment received — activating Pro…')
+    toast.success('Payment received — activating your plan…')
     let tries = 0
     const timer = window.setInterval(async () => {
       tries++
       const d = await load()
-      if ((d && d.plan === 'PROFESSIONAL' && d.managedBy === 'STRIPE') || tries >= 10) {
+      if ((d && d.plan !== 'FREE' && d.managedBy === 'STRIPE') || tries >= 10) {
         window.clearInterval(timer)
         refreshEntitlements()
       }
@@ -64,9 +67,9 @@ export default function BillingPage() {
     return () => window.clearInterval(timer)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const upgrade = async () => {
-    setBusy(billingInterval)
-    try { window.location.assign(await startCheckout(billingInterval)) }
+  const upgrade = async (planKey) => {
+    setBusy(planKey)
+    try { window.location.assign(await startCheckout(planKey, billingInterval)) }
     catch (e) { toast.error(e.message); setBusy(null) }
   }
 
@@ -87,10 +90,12 @@ export default function BillingPage() {
   }
 
   const plan     = data?.plan || 'FREE'
-  const isPro    = plan === 'PROFESSIONAL'
   const isStripe = data?.managedBy === 'STRIPE'
   const isTrial  = data?.managedBy === 'TRIAL'
-  const canSubscribe = data?.billingAvailable && !(isStripe && ['ACTIVE', 'PAST_DUE', 'INCOMPLETE'].includes(data?.status)) && plan !== 'ENTERPRISE'
+  const hasLiveSubscription = isStripe && ['ACTIVE', 'PAST_DUE', 'INCOMPLETE'].includes(data?.status)
+  const canSubscribe = data?.billingAvailable && !hasLiveSubscription && plan !== 'ENTERPRISE'
+  const purchasable  = data?.purchasablePlans || []
+  const yearly       = billingInterval === 'YEAR'
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-8">
@@ -133,7 +138,7 @@ export default function BillingPage() {
 
       {isStripe && data?.status === 'PAST_DUE' && (
         <div className="alert-error border rounded-xl px-4 py-3 text-sm mb-6">
-          Your last payment failed. Update your card in <button onClick={manage} className="font-semibold underline">Manage billing</button> to keep Pro.
+          Your last payment failed. Update your card in <button onClick={manage} className="font-semibold underline">Manage billing</button> to keep your plan.
         </div>
       )}
 
@@ -143,7 +148,7 @@ export default function BillingPage() {
           <h2 className="text-[15px] font-bold text-ink dark:text-white">Compare plans</h2>
           {data?.yearlyAvailable && (
             <div className="flex gap-1 p-1 bg-ink-8 dark:bg-gray-800 rounded-lg" role="group" aria-label="Billing interval">
-              {[['MONTH', 'Monthly'], ['YEAR', 'Yearly · 2 months free']].map(([k, l]) => (
+              {[['MONTH', 'Monthly'], ['YEAR', 'Yearly · save 20%']].map(([k, l]) => (
                 <button key={k} onClick={() => setBillingInterval(k)} aria-pressed={billingInterval === k}
                   className={`px-3 py-1.5 rounded-md text-xs font-semibold ${billingInterval === k ? 'bg-white dark:bg-gray-700 text-ink dark:text-white shadow-soft' : 'text-ink-3'}`}>
                   {l}
@@ -153,46 +158,70 @@ export default function BillingPage() {
           )}
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm min-w-[640px]">
             <thead>
               <tr className="text-left">
-                <th className="p-4 font-semibold text-ink-3 w-1/4"> </th>
-                {[['Free', '$0', plan === 'FREE'],
-                  ['Pro', `${billingInterval === 'YEAR' ? data?.proYearlyPrice ?? '$290' : data?.proMonthlyPrice ?? '$29'}${billingInterval === 'YEAR' ? '/yr' : '/mo'}`, isPro],
-                  ['Enterprise', 'Custom', plan === 'ENTERPRISE']].map(([n, p, current]) => (
-                  <th key={n} className={`p-4 align-top ${current ? 'bg-brand-50/60 dark:bg-brand/10' : ''}`}>
-                    <p className="font-bold text-ink dark:text-white">{n} {current && <span className="badge badge-success ml-1">Current</span>}</p>
-                    <p className="text-lg font-extrabold text-ink dark:text-white mt-1">{p}</p>
-                  </th>
-                ))}
+                <th className="p-4 font-semibold text-ink-3 w-1/5"> </th>
+                {PLAN_CATALOG.map(p => {
+                  const current = plan === p.key
+                  const price = p.monthly === 0 ? '$0' : `$${yearly ? p.yearlyPerMonth : p.monthly}/mo`
+                  return (
+                    <th key={p.key} className={`p-4 align-top ${current ? 'bg-brand-50/60 dark:bg-brand/10' : ''}`}>
+                      <p className="font-bold text-ink dark:text-white">
+                        {p.name}
+                        {current && <span className="badge badge-success ml-1">Current</span>}
+                        {!current && p.popular && <span className="badge badge-brand ml-1">Popular</span>}
+                      </p>
+                      <p className="text-lg font-extrabold text-ink dark:text-white mt-1">{price}</p>
+                      {yearly && p.monthly > 0 && <p className="text-[11px] font-normal text-ink-4">billed yearly</p>}
+                    </th>
+                  )
+                })}
               </tr>
             </thead>
             <tbody>
-              {PLAN_ROWS.map(([label, ...vals]) => (
+              {PLAN_ROWS.map(([label, value]) => (
                 <tr key={label} className="border-t border-ink-8 dark:border-gray-700">
                   <td className="p-4 text-ink-3">{label}</td>
-                  {vals.map((v, i) => <td key={i} className="p-4 text-ink-2 dark:text-gray-300">{v}</td>)}
+                  {PLAN_CATALOG.map(p => <td key={p.key} className="p-4 text-ink-2 dark:text-gray-300">{value(p)}</td>)}
                 </tr>
               ))}
               <tr className="border-t border-ink-8 dark:border-gray-700">
                 <td className="p-4" />
-                <td className="p-4" />
-                <td className="p-4">
-                  {canSubscribe && (!isPro || isTrial)
-                    ? <button onClick={upgrade} disabled={!!busy} className="btn btn-primary btn-sm">
-                        {busy === billingInterval ? 'Redirecting…' : isTrial ? 'Subscribe to Pro' : 'Upgrade to Pro'}
+                {PLAN_CATALOG.map(p => {
+                  const current = plan === p.key
+                  let action = null
+                  if (p.key !== 'FREE' && canSubscribe && purchasable.includes(p.key) && (!current || isTrial)) {
+                    action = (
+                      <button onClick={() => upgrade(p.key)} disabled={!!busy} className={`btn btn-sm ${p.popular ? 'btn-primary' : 'btn-secondary'}`}>
+                        {busy === p.key ? 'Redirecting…' : current ? `Subscribe to ${p.name}` : `Choose ${p.name}`}
                       </button>
-                    : !data?.billingAvailable && plan !== 'PROFESSIONAL'
-                      ? <Link to="/contact-sales" className="btn btn-secondary btn-sm">Contact us to upgrade</Link>
-                      : null}
-                </td>
-                <td className="p-4"><Link to="/contact-sales" className="btn btn-secondary btn-sm">Contact sales</Link></td>
+                    )
+                  } else if (p.key !== 'FREE' && hasLiveSubscription && !current) {
+                    action = <button onClick={manage} disabled={!!busy} className="btn btn-ghost btn-sm">Change in Manage billing</button>
+                  } else if (p.key !== 'FREE' && !current && !data?.billingAvailable) {
+                    action = <Link to="/contact-sales" className="btn btn-secondary btn-sm">Contact us</Link>
+                  }
+                  return <td key={p.key} className="p-4">{action}</td>
+                })}
               </tr>
             </tbody>
           </table>
         </div>
+        <div className="p-5 sm:p-6 border-t border-ink-8 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="font-bold text-ink dark:text-white">{ENTERPRISE.name} <span className="text-ink-3 font-semibold">· from ${ENTERPRISE.fromMonthly}/mo</span>
+              {plan === 'ENTERPRISE' && <span className="badge badge-success ml-2">Current</span>}</p>
+            <p className="text-sm text-ink-3 mt-0.5">{ENTERPRISE.tagline} Pay by invoice in your currency is also available on Business.</p>
+          </div>
+          <Link to="/contact-sales" className="btn btn-secondary btn-sm shrink-0">Contact sales</Link>
+        </div>
       </div>
-      <p className="text-xs text-ink-4 mt-3">Payments are processed securely by Stripe. Cancel any time from Manage billing — you keep Pro until the end of the paid period.</p>
+      {data?.overage && (
+        <p className="text-xs text-ink-3 mt-3">Your plan never stops at its allowance: extra usage is charged at the{' '}
+          <Link to="/#pricing" className="text-brand font-semibold">published price list</Link>, up to 5× the allowance, and you're notified at 80% and 100%.</p>
+      )}
+      <p className="text-xs text-ink-4 mt-3">Payments are processed securely by Stripe. Cancel any time from Manage billing — you keep your plan until the end of the paid period.</p>
     </div>
   )
 }

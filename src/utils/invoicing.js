@@ -1,4 +1,5 @@
 /** Shared helpers for invoicing pages. Keep METRICS in sync with BillingMetric.java. */
+import { PLAN_OPTIONS } from './plans'
 
 export const METRICS = [
   { key: 'EMAILS',     label: 'Emails sent',      unit: 'email',    hint: 'Every email incl. CC copies, e-sign and system emails' },
@@ -10,11 +11,8 @@ export const METRICS = [
   { key: 'USERS',      label: 'Active users',     unit: 'user',     hint: 'Peak active users in the period' },
 ]
 
-export const PLANS = [
-  { value: 'FREE', label: 'Free' },
-  { value: 'PROFESSIONAL', label: 'Professional' },
-  { value: 'ENTERPRISE', label: 'Enterprise' },
-]
+/** Plans a default price list can be for (labels from utils/plans.js). */
+export const PLANS = PLAN_OPTIONS.map(({ value, label }) => ({ value, label }))
 
 export const COMMON_CURRENCIES = ['USD', 'EUR', 'GBP', 'KES', 'INR', 'UGX', 'TZS', 'RWF', 'ZAR', 'NGN', 'AED']
 
@@ -45,7 +43,7 @@ export function quickPeriods(now = new Date()) {
 export function emptyRateCard(currency = 'USD', plan) {
   const metrics = {}
   METRICS.forEach(m => { metrics[m.key] = { enabled: false, unitPrice: 0, included: 0 } })
-  return { currency, plan, monthlyFee: 0, metrics }
+  return { currency, plan, monthlyFee: 0, minimumMonthly: 0, metrics }
 }
 
 /** Server card → editor state with every metric row present. */
@@ -60,7 +58,7 @@ export function toRequest(card) {
   for (const [k, v] of Object.entries(card.metrics || {})) {
     if (v?.enabled) metrics[k] = { enabled: true, unitPrice: String(v.unitPrice ?? 0), included: Number(v.included) || 0 }
   }
-  return { ...(card.plan ? { plan: card.plan } : {}), currency: (card.currency || '').trim().toUpperCase(), monthlyFee: String(card.monthlyFee ?? 0), metrics }
+  return { ...(card.plan ? { plan: card.plan } : {}), currency: (card.currency || '').trim().toUpperCase(), monthlyFee: String(card.monthlyFee ?? 0), minimumMonthly: String(card.minimumMonthly ?? 0), metrics }
 }
 
 export const INVOICE_STATUS = {

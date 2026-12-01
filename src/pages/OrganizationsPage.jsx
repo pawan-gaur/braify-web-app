@@ -17,6 +17,7 @@ import { ALL_FEATURES, FEATURE_META } from '../config/features'
 import PlanBadge from '../components/ui/PlanBadge'
 import QuotaProgressBar from '../components/ui/QuotaProgressBar'
 import { IconCheck, IconX } from '../components/ui/icons'
+import { PLAN_OPTIONS } from '../utils/plans'
 
 const CRUMBS = [
   { label: 'Dashboard', to: '/' },
@@ -578,11 +579,7 @@ function OrgFormModal({ editOrg, form, saving, onClose, onSubmit, onNameChange, 
 }
 
 /* ── Plan Assignment modal ───────────────────────────────────────────────── */
-const PLANS = [
-  { value: 'FREE',         label: 'Free',         desc: '3 users · 50 docs/mo · 512 MB · 1,000 API calls', cls: 'border-gray-200 dark:border-gray-600' },
-  { value: 'PROFESSIONAL', label: 'Professional', desc: '25 users · 500 docs/mo · 5 GB · 10,000 API calls', cls: 'border-brand-300 dark:border-brand-600' },
-  { value: 'ENTERPRISE',   label: 'Enterprise',   desc: 'Unlimited users, docs, storage, and API calls',    cls: 'border-amber-300 dark:border-amber-600'  },
-]
+const PLANS = PLAN_OPTIONS.map(p => ({ ...p, cls: p.value === 'FREE' ? 'border-gray-200 dark:border-gray-600' : p.value === 'ENTERPRISE' ? 'border-amber-300 dark:border-amber-600' : 'border-brand-300 dark:border-brand-600' }))
 
 function PlanModal({ org, onClose, onUpdated }) {
   const toast = useToast()
@@ -708,7 +705,8 @@ function QuotaModal({ org, onClose }) {
   const [config,  setConfig]  = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving,  setSaving]  = useState(false)
-  const [form,    setForm]    = useState({ maxUsers: '', maxDocsPerMonth: '', maxStorageMb: '', maxApiCallsPerMonth: '', maxSmsPerMonth: '' })
+  const [form,    setForm]    = useState({ maxUsers: '', maxDocsPerMonth: '', maxStorageMb: '', maxApiCallsPerMonth: '', maxSmsPerMonth: '',
+    maxEsignPerMonth: '', maxEmailsPerMonth: '', includedUsers: '', allowOverage: false, overageCapFactor: '' })
 
   useEffect(() => {
     getQuotaConfig(org.id)
@@ -720,6 +718,11 @@ function QuotaModal({ org, onClose }) {
           maxStorageMb:         d.maxStorageMb       ?? '',
           maxApiCallsPerMonth:  d.maxApiCallsPerMonth ?? '',
           maxSmsPerMonth:       d.maxSmsPerMonth     ?? '',
+          maxEsignPerMonth:     d.maxEsignPerMonth   ?? '',
+          maxEmailsPerMonth:    d.maxEmailsPerMonth  ?? '',
+          includedUsers:        d.includedUsers      ?? '',
+          allowOverage:         !!d.allowOverage,
+          overageCapFactor:     d.overageCapFactor   ?? '',
         })
       })
       .catch(() => {})
@@ -739,6 +742,12 @@ function QuotaModal({ org, onClose }) {
         maxStorageMb:        limit(form.maxStorageMb),
         maxApiCallsPerMonth: limit(form.maxApiCallsPerMonth),
         maxSmsPerMonth:      limit(form.maxSmsPerMonth),
+        // Blank e-sign on a shared-pool (legacy) config keeps the shared pool.
+        maxEsignPerMonth:    form.maxEsignPerMonth === '' && config?.maxEsignPerMonth == null ? null : limit(form.maxEsignPerMonth),
+        maxEmailsPerMonth:   limit(form.maxEmailsPerMonth),
+        includedUsers:       form.includedUsers === '' ? null : Number(form.includedUsers),
+        allowOverage:        !!form.allowOverage,
+        overageCapFactor:    form.overageCapFactor === '' ? null : Number(form.overageCapFactor),
       })
       toast.success(`Quotas updated for ${org.name}.`)
       onClose()
@@ -793,7 +802,12 @@ function QuotaModal({ org, onClose }) {
                 <div className="space-y-3 p-4 bg-gray-50 dark:bg-gray-700/30 rounded-xl">
                   <p className="text-xs font-bold text-gray-600 dark:text-gray-300 mb-3">Current usage (this month)</p>
                   <QuotaProgressBar label="Users"          current={config.currentUsers      ?? 0} limit={config.maxUsers           ?? -1} />
-                  <QuotaProgressBar label="Documents/mo"   current={(config.currentDocsThisMonth ?? 0) + (config.currentEsignThisMonth ?? 0)} limit={config.maxDocsPerMonth ?? -1} />
+                  {config.maxEsignPerMonth == null ? (
+                    <QuotaProgressBar label="Documents/mo"   current={(config.currentDocsThisMonth ?? 0) + (config.currentEsignThisMonth ?? 0)} limit={config.maxDocsPerMonth ?? -1} />
+                  ) : (<>
+                    <QuotaProgressBar label="PDFs/mo"        current={config.currentDocsThisMonth ?? 0} limit={config.maxDocsPerMonth ?? -1} overage={config.allowOverage} />
+                    <QuotaProgressBar label="E-sign/mo"      current={config.currentEsignThisMonth ?? 0} limit={config.maxEsignPerMonth} overage={config.allowOverage} />
+                  </>)}
                   <QuotaProgressBar label="Storage"        current={config.currentStorageMb  ?? 0} limit={config.maxStorageMb       ?? -1} unit=" MB" />
                   <QuotaProgressBar label="API calls/mo"   current={config.currentApiCallsThisMonth ?? 0} limit={config.maxApiCallsPerMonth ?? -1} />
                   <QuotaProgressBar label="SMS/mo"         current={config.currentSmsThisMonth ?? 0} limit={config.maxSmsPerMonth ?? -1} />
@@ -808,10 +822,19 @@ function QuotaModal({ org, onClose }) {
               </p>
 
               {numInput('Max Users', 'maxUsers')}
-              {numInput('Max Documents / month', 'maxDocsPerMonth')}
+              {numInput('Users included in the price', 'includedUsers', 'extra users are billed')}
+              {numInput(config?.maxEsignPerMonth == null ? 'Max Documents / month (PDFs + e-sign)' : 'PDFs / month', 'maxDocsPerMonth')}
+              {numInput('E-sign documents / month', 'maxEsignPerMonth', config?.maxEsignPerMonth == null ? 'blank = share the documents limit' : '')}
+              {numInput('Emails / month included', 'maxEmailsPerMonth', 'never blocks')}
               {numInput('Max Storage', 'maxStorageMb', 'MB')}
               {numInput('Max API calls / month', 'maxApiCallsPerMonth')}
               {numInput('Max SMS / month', 'maxSmsPerMonth')}
+              <label className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-200">
+                <input type="checkbox" className="mt-1 accent-brand" checked={form.allowOverage} onChange={e => set('allowOverage', e.target.checked)} />
+                <span>Allow extra usage above the allowances (billed from the price list)
+                  <span className="block text-xs text-gray-400">Team, Business and Pay as you go have this on. Usage stops at the safety cap below.</span></span>
+              </label>
+              {form.allowOverage && numInput('Safety cap (× allowance)', 'overageCapFactor', 'blank = 5, 0 = no cap')}
             </>
           )}
         </div>

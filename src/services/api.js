@@ -525,7 +525,7 @@ export const retryWebhookDelivery = (orgId, deliveryId) => http.post(`/organizat
 
 // ── Billing (plan, trial, Stripe checkout / portal) ────────────────────────
 export const getBillingSummary = ()                 => http.get('/billing').then(r => r.data)
-export const startCheckout     = (interval = 'MONTH') => http.post('/billing/checkout', { interval }).then(r => r.data.url)
+export const startCheckout     = (plan = 'TEAM', interval = 'MONTH') => http.post('/billing/checkout', { plan, interval }).then(r => r.data.url)
 export const openBillingPortal = ()                 => http.post('/billing/portal').then(r => r.data.url)
 
 // ── Signer inbox (documents addressed to the signed-in email, across orgs) ──

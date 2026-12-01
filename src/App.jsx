@@ -149,7 +149,7 @@ function BulkGate({ title, children }) {
   const { bulkEnabled } = useAuth()
   if (!bulkEnabled) {
     return <LockedFeature title={title}
-      description="Send to hundreds of recipients at once from a spreadsheet. Bulk sending is included in the Pro plan." />
+      description="Send to hundreds of recipients at once from a spreadsheet. Bulk sending is included in the Team plan and above." />
   }
   return children
 }
