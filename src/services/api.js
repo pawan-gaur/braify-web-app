@@ -254,6 +254,14 @@ export const getAuditLogs = (
     },
   }).then(r => r.data)
 
+// ── Traffic & locations (Platform Admin) ──
+// params: { from, to (YYYY-MM-DD), type: WEBSITE|SIGN_IN|ESIGN|API, orgId, country, region, q }
+export const getTrafficSummary   = (params = {}) => http.get('/platform/traffic/summary', { params }).then(r => r.data)
+export const getTrafficEvents    = (params = {}) => http.get('/platform/traffic/events', { params }).then(r => r.data)
+export const exportTrafficCsv    = (params = {}) => http.get('/platform/traffic/export', { params, responseType: 'blob' }).then(r => r.data)
+export const importTrafficHistory = ()           => http.post('/platform/traffic/import-history').then(r => r.data)
+export const refreshGeoIp        = ()            => http.post('/platform/traffic/geoip/refresh').then(r => r.data)
+
 export const getAuditLogStats = (orgId = null) =>
   http.get('/audit-logs/stats', { params: orgId ? { orgId } : {} }).then(r => r.data)
 
