@@ -26,6 +26,7 @@ import OrgInvoicingTab from '../components/invoicing/OrgInvoicingTab'
 import SendingDomainPanel from '../components/settings/SendingDomainPanel'
 import EmailProviderForm from '../components/settings/EmailProviderForm'
 import useUrlState, { listUrl } from '../hooks/useUrlState'
+import { PLAN_OPTIONS } from '../utils/plans'
 
 /* ── Spinner ── */
 function Spinner() {
@@ -38,11 +39,7 @@ function Spinner() {
 }
 
 /* ── Plan helpers ── */
-const PLANS = [
-  { value: 'FREE',         label: 'Free',         desc: '3 users · 50 docs/mo · 512 MB · 1,000 API calls' },
-  { value: 'PROFESSIONAL', label: 'Professional', desc: '25 users · 500 docs/mo · 5 GB · 10,000 API calls' },
-  { value: 'ENTERPRISE',   label: 'Enterprise',   desc: 'Unlimited users, docs, storage, and API calls'    },
-]
+const PLANS = PLAN_OPTIONS
 
 const FEATURE_BADGE = {
   PDF_TEMPLATES:   { label: 'PDF Templates',   cls: 'bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300' },
@@ -747,7 +744,13 @@ function UsageTab({ orgId }) {
           <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-4">Quota Usage</h3>
           <div className="space-y-4">
             <QuotaProgressBar label="Users"         current={quota.currentUsers      ?? 0} limit={quota.maxUsers           ?? -1} />
-            <QuotaProgressBar label="Documents/mo"  current={(quota.currentDocsThisMonth ?? 0) + (quota.currentEsignThisMonth ?? 0)} limit={quota.maxDocsPerMonth ?? -1} />
+            {quota.maxEsignPerMonth == null ? (
+              <QuotaProgressBar label="Documents/mo"  current={(quota.currentDocsThisMonth ?? 0) + (quota.currentEsignThisMonth ?? 0)} limit={quota.maxDocsPerMonth ?? -1} />
+            ) : (<>
+              <QuotaProgressBar label="PDFs/mo"       current={quota.currentDocsThisMonth ?? 0} limit={quota.maxDocsPerMonth ?? -1} overage={quota.allowOverage} />
+              <QuotaProgressBar label="E-sign/mo"     current={quota.currentEsignThisMonth ?? 0} limit={quota.maxEsignPerMonth} overage={quota.allowOverage} />
+            </>)}
+            <QuotaProgressBar label="Emails/mo"     current={quota.currentEmailsThisMonth ?? 0} limit={quota.maxEmailsPerMonth ?? -1} overage />
             <QuotaProgressBar label="Storage"       current={quota.currentStorageMb  ?? 0} limit={quota.maxStorageMb       ?? -1} unit=" MB" />
             <QuotaProgressBar label="API calls/mo"  current={quota.currentApiCallsThisMonth ?? 0} limit={quota.maxApiCallsPerMonth ?? -1} />
             <QuotaProgressBar label="SMS/mo"        current={quota.currentSmsThisMonth ?? 0} limit={quota.maxSmsPerMonth ?? -1} />
