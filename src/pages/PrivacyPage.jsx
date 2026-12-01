@@ -43,9 +43,9 @@ export default function PrivacyPage() {
             integrity of electronic signatures.</li>
           <li><strong>Email and campaign data:</strong> recipient email addresses, message content,
             and engagement events such as opens and link clicks, together with unsubscribe records.</li>
-          <li><strong>Technical, security, and audit data:</strong> IP address, device and browser
-            information, session identifiers, and immutable audit-log entries recording actions taken
-            in the Service.</li>
+          <li><strong>Technical, security, and audit data:</strong> IP address, approximate location
+            derived from it (country, region, and city), device and browser information, session
+            identifiers, and immutable audit-log entries recording actions taken in the Service.</li>
           <li><strong>Communications data:</strong> information you provide when you contact support,
             request a demonstration, or otherwise correspond with us.</li>
         </ul>
@@ -131,6 +131,13 @@ export default function PrivacyPage() {
           usage and improve the Service. You can control non-essential cookies through the cookie
           controls provided and through your browser settings. Disabling strictly necessary cookies
           may prevent parts of the Service from functioning.</p>
+        <p>On our public website we count page views to understand where our visitors come from. For
+          this we record the page, the referring site, campaign tags, your IP address and the
+          approximate location derived from it, your browser and device type, and a random
+          identifier stored in your browser&apos;s local storage (no cookie). We do not record these
+          page views when your browser sends a Do Not Track or Global Privacy Control signal.
+          Locations are looked up on our own servers using{' '}
+          <a href="https://db-ip.com" className="text-accent-600 hover:underline" target="_blank" rel="noopener noreferrer">IP Geolocation by DB-IP</a>.</p>
       </Section>
 
       <Section heading="11. Children's data">
