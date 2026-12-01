@@ -13,6 +13,7 @@ import {
   getUsersByOrg,
   getAuditLogs,
   getBranding,
+  getOrgEmailConfig, updateOrgEmailConfig, testOrgEmailConfig,
 } from '../services/api'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import Breadcrumbs from '../components/ui/Breadcrumbs'
@@ -22,6 +23,8 @@ import QuotaProgressBar from '../components/ui/QuotaProgressBar'
 import { ALL_FEATURES, FEATURE_META } from '../config/features'
 import { fmtDate, fmtDateTime, fmtRelative } from '../utils/date'
 import OrgInvoicingTab from '../components/invoicing/OrgInvoicingTab'
+import SendingDomainPanel from '../components/settings/SendingDomainPanel'
+import EmailProviderForm from '../components/settings/EmailProviderForm'
 import useUrlState, { listUrl } from '../hooks/useUrlState'
 
 /* ── Spinner ── */
@@ -47,7 +50,7 @@ const FEATURE_BADGE = {
   E_SIGN:          { label: 'E-Sign',          cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
 }
 
-const TABS = ['Overview', 'Features', 'API Keys', 'Usage', 'Subscription', 'Invoicing', 'Users', 'Activity']
+const TABS = ['Overview', 'Features', 'API Keys', 'Usage', 'Subscription', 'Invoicing', 'Email', 'Users', 'Activity']
 
 /* ─────────────────────────────────────────────────────────────── */
 export default function OrgDetailPage() {
@@ -161,6 +164,7 @@ export default function OrgDetailPage() {
       {activeTab === 'Usage'         && <UsageTab         orgId={orgId} />}
       {activeTab === 'Subscription'  && <SubscriptionTab  org={org} setOrg={setOrg} orgId={orgId} />}
       {activeTab === 'Invoicing'     && <OrgInvoicingTab  org={org} orgId={orgId} />}
+      {activeTab === 'Email'         && <OrgEmailTab      orgId={orgId} />}
       {activeTab === 'Users'         && <UsersTab         orgId={orgId} />}
       {activeTab === 'Activity'      && <ActivityTab      orgId={orgId} />}
     </div>
@@ -1049,6 +1053,30 @@ function ActivityTab({ orgId }) {
           </tbody>
         </table>
       )}
+    </div>
+  )
+}
+
+/* ────────────────────────────────────────────────────────────── */
+/* Tab: Email (Platform Admin)                                     */
+/* ────────────────────────────────────────────────────────────── */
+function OrgEmailTab({ orgId }) {
+  return (
+    <div className="max-w-3xl space-y-5">
+      <div className="card p-6">
+        <h2 className="text-sm font-bold text-gray-700 dark:text-gray-200">Sending domain</h2>
+        <p className="text-xs text-ink-3 mt-1 mb-4">
+          Send this organisation's emails from its own domain through the platform's Resend account. Its Org Admins can manage this
+          too (Organization Settings → Email provider). Until the domain is verified, emails go out from the Braify sender.
+        </p>
+        <SendingDomainPanel orgId={orgId} />
+      </div>
+      <div className="card p-6">
+        <h2 className="text-sm font-bold text-gray-700 dark:text-gray-200">Organisation's own email provider (advanced)</h2>
+        <p className="text-xs text-ink-3 mt-1 mb-5">If configured, it is used instead of the sending domain.</p>
+        <EmailProviderForm noneLabel="Platform default"
+          load={() => getOrgEmailConfig(orgId)} save={body => updateOrgEmailConfig(orgId, body)} test={to => testOrgEmailConfig(orgId, to)} />
+      </div>
     </div>
   )
 }

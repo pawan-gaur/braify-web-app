@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext'
 import { getBranding, updateBranding, getCloudConfig, updateCloudConfig, testCloudConfig, getEsignReminderPolicy, updateEsignReminderPolicy, getOrgSmsConfig, updateOrgSmsConfig, testOrgSmsConfig, getOrgEmailConfig, updateOrgEmailConfig, testOrgEmailConfig } from '../services/api'
 import SmsProviderForm from '../components/settings/SmsProviderForm'
 import EmailProviderForm from '../components/settings/EmailProviderForm'
+import SendingDomainPanel from '../components/settings/SendingDomainPanel'
 import { Link } from 'react-router-dom'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import Breadcrumbs from '../components/ui/Breadcrumbs'
@@ -329,15 +330,24 @@ export default function OrgSettingsPage() {
 
       {/* ── Tab: Email provider ── */}
       {activeTab === 'email' && (
-        <div className="max-w-2xl card p-6">
-          <h2 className="text-sm font-bold text-gray-700 dark:text-gray-200">Email provider</h2>
-          <p className="text-xs text-ink-3 mt-1 mb-5">
-            Send bulk campaigns, template emails and e-sign invitations from your own domain through Resend,
-            SendGrid, Mailgun or your SMTP server. Leave it on “Platform default” to use Braify's sender.
-            Sign-in codes, invitations and password resets always come from Braify.
-          </p>
-          <EmailProviderForm noneLabel="Platform default"
-            load={() => getOrgEmailConfig(orgId)} save={body => updateOrgEmailConfig(orgId, body)} test={to => testOrgEmailConfig(orgId, to)} />
+        <div className="max-w-3xl space-y-5">
+          <div className="card p-6">
+            <h2 className="text-sm font-bold text-gray-700 dark:text-gray-200">Send from your own domain</h2>
+            <p className="text-xs text-ink-3 mt-1 mb-4">
+              Bulk campaigns, template emails, e-sign invitations and completion emails go out from your domain through Braify —
+              no email provider account needed. Sign-in codes, invitations and password resets always come from Braify.
+            </p>
+            <SendingDomainPanel orgId={orgId} />
+          </div>
+          <div className="card p-6">
+            <h2 className="text-sm font-bold text-gray-700 dark:text-gray-200">Use your own email provider (advanced)</h2>
+            <p className="text-xs text-ink-3 mt-1 mb-5">
+              Already have Resend, SendGrid, Mailgun or an SMTP server? Configure it here and it is used instead of the domain above.
+              Leave it on “Platform default” to use the domain above (or Braify's sender).
+            </p>
+            <EmailProviderForm noneLabel="Platform default"
+              load={() => getOrgEmailConfig(orgId)} save={body => updateOrgEmailConfig(orgId, body)} test={to => testOrgEmailConfig(orgId, to)} />
+          </div>
         </div>
       )}
 
