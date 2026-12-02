@@ -95,7 +95,7 @@ function PriceLists() {
           <h2 className="text-sm font-bold text-gray-900 dark:text-white">Default price lists</h2>
           <p className="text-xs text-gray-500 mt-0.5">Used for an organisation's plan and billing currency unless it has its own prices.</p>
         </div>
-        <button className="btn btn-primary btn-sm" onClick={() => setEditing(emptyRateCard('USD', 'PROFESSIONAL'))}>New price list</button>
+        <button className="btn btn-primary btn-sm" onClick={() => setEditing(emptyRateCard('USD', 'TEAM'))}>New price list</button>
       </div>
       {cards === null ? (
         <div className="py-10 text-center"><div className="inline-block w-7 h-7 border-4 border-accent border-t-transparent rounded-full animate-spin" /></div>

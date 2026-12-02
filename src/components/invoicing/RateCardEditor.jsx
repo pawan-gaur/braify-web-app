@@ -35,6 +35,12 @@ export default function RateCardEditor({ value, onChange, showPlan = false, curr
             value={value.monthlyFee ?? ''} onChange={e => set({ monthlyFee: e.target.value })} />
           <p className="text-[11px] text-gray-400 mt-1">Prorated by days for partial periods.</p>
         </div>
+        <div>
+          <label className="form-label" htmlFor="rc-minimum">Monthly minimum</label>
+          <input id="rc-minimum" type="number" min="0" step="0.01" className="form-input" disabled={disabled}
+            value={value.minimumMonthly ?? ''} onChange={e => set({ minimumMonthly: e.target.value })} />
+          <p className="text-[11px] text-gray-400 mt-1">Tops the month up to this amount (e.g. 20 for Pay as you go). 0 = none.</p>
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">

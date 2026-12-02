@@ -30,7 +30,7 @@ export default function PlatformMessagingPage() {
       </div>
       <div className="card p-5 sm:p-6">
         <h2 className="text-[15px] font-bold text-ink dark:text-white mb-1">Default SMS provider</h2>
-        <p className="text-xs text-ink-3 mb-4">Used for e-sign reminders (Pro plan, when an organisation turns SMS on in its reminder settings).</p>
+        <p className="text-xs text-ink-3 mb-4">Used for e-sign reminders (Team plan and above, when an organisation turns SMS on in its reminder settings).</p>
         <SmsProviderForm load={getPlatformSmsConfig} save={updatePlatformSmsConfig} test={testPlatformSmsConfig} />
       </div>
     </div>

@@ -20,6 +20,7 @@ import TitleManager          from './components/ui/TitleManager'
 // ── Eager — public entry, kept in the main chunk for instant first paint ──
 import LoginPage            from './pages/LoginPage'
 import LandingPage          from './pages/LandingPage'
+import WebsiteBeacon        from './components/analytics/WebsiteBeacon'
 
 // ── Lazy — each page becomes its own chunk, loaded only when its route is hit.
 //    This is what splits the former single ~4.4 MB bundle (grapesjs, swagger-ui,
@@ -64,6 +65,7 @@ const FilesPage              = lazy(() => import('./pages/FilesPage'))
 const EmailActivityPage      = lazy(() => import('./pages/EmailActivityPage'))
 const SupportTicketsPage     = lazy(() => import('./pages/SupportTicketsPage'))
 const InvoicingPage          = lazy(() => import('./pages/InvoicingPage'))
+const TrafficPage            = lazy(() => import('./pages/TrafficPage'))
 const InvoiceDetailPage      = lazy(() => import('./pages/InvoiceDetailPage'))
 const SupportTicketDetailPage = lazy(() => import('./pages/SupportTicketDetailPage'))
 const FeatureDetailPage      = lazy(() => import('./pages/FeatureDetailPage'))
@@ -149,7 +151,7 @@ function BulkGate({ title, children }) {
   const { bulkEnabled } = useAuth()
   if (!bulkEnabled) {
     return <LockedFeature title={title}
-      description="Send to hundreds of recipients at once from a spreadsheet. Bulk sending is included in the Pro plan." />
+      description="Send to hundreds of recipients at once from a spreadsheet. Bulk sending is included in the Team plan and above." />
   }
   return children
 }
@@ -222,6 +224,7 @@ function Shell() {
           <Route path="/onboarding-requests"        element={<RoleRoute min={ROLES.PLATFORM_ADMIN}><OnboardingRequestsPage /></RoleRoute>} />
           <Route path="/support-tickets"            element={<RoleRoute min={ROLES.PLATFORM_ADMIN}><SupportTicketsPage /></RoleRoute>} />
           <Route path="/invoicing"                  element={<RoleRoute min={ROLES.PLATFORM_ADMIN}><InvoicingPage /></RoleRoute>} />
+          <Route path="/traffic"                    element={<RoleRoute min={ROLES.PLATFORM_ADMIN}><TrafficPage /></RoleRoute>} />
           <Route path="/invoicing/invoices/:id"     element={<RoleRoute min={ROLES.PLATFORM_ADMIN}><InvoiceDetailPage /></RoleRoute>} />
           <Route path="/support-tickets/:id"        element={<RoleRoute min={ROLES.PLATFORM_ADMIN}><SupportTicketDetailPage /></RoleRoute>} />
           <Route path="/users"                 element={<RoleRoute min={ROLES.ADMIN}><UsersPage /></RoleRoute>} />
@@ -289,6 +292,7 @@ function AppRoutes() {
 
   return (
     <Suspense fallback={<RouteFallback />}>
+    {!loading && !isAuthenticated && <WebsiteBeacon />}
     <Routes>
       {/* Public landing page */}
       <Route

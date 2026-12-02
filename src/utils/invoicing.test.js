@@ -14,7 +14,7 @@ describe('invoicing helpers', () => {
     expect(Object.keys(e.metrics)).toHaveLength(METRICS.length)
     expect(e.metrics.SMS.enabled).toBe(false)
     const r = toRequest({ ...e, currency: ' kes ' })
-    expect(r).toEqual({ currency: 'KES', monthlyFee: '5000', metrics: { EMAILS: { enabled: true, unitPrice: '0.5', included: 1000 } } })
+    expect(r).toEqual({ currency: 'KES', monthlyFee: '5000', minimumMonthly: '0', metrics: { EMAILS: { enabled: true, unitPrice: '0.5', included: 1000 } } })
   })
 
   it('formats money and survives unknown codes', () => {
