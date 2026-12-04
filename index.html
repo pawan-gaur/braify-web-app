@@ -17,6 +17,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Braify — E-Signature, PDF &amp; Email Template Builder" />
     <meta name="twitter:description" content="PDF template builder, email designer and e-signatures in one document automation platform." />
+    <!-- Site-wide structured data. The SoftwareApplication (plans) and FAQPage nodes are added at
+         build time from src/utils/plans.js and the landing FAQ: see scripts/prerender.mjs. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -36,78 +38,6 @@
             "publisher": {
               "@id": "https://braify.com/#organization"
             }
-          },
-          {
-            "@type": "SoftwareApplication",
-            "name": "Braify",
-            "url": "https://braify.com",
-            "applicationCategory": "BusinessApplication",
-            "operatingSystem": "Web",
-            "description": "Document automation platform: drag-and-drop PDF template builder, email template designer, legally binding e-signatures, file storage, analytics and a REST API for document generation.",
-            "featureList": [
-              "PDF Templates",
-              "Email Templates",
-              "E-Sign",
-              "Analytics & Reporting",
-              "File Storage",
-              "Feature Access Control",
-              "Multi-Org & Roles",
-              "Audit Log",
-              "Version History",
-              "REST API",
-              "API Keys",
-              "Template Sharing"
-            ],
-            "offers": [
-              {
-                "@type": "Offer",
-                "name": "Starter",
-                "price": "0",
-                "priceCurrency": "USD",
-                "description": "Everything you need to get started with document automation.",
-                "url": "https://braify.com/get-started"
-              },
-              {
-                "@type": "Offer",
-                "name": "Pro",
-                "price": "29",
-                "priceCurrency": "USD",
-                "description": "Full analytics, unlimited E-Sign and advanced reporting for growing teams.",
-                "url": "https://braify.com/get-started"
-              }
-            ],
-            "publisher": {
-              "@id": "https://braify.com/#organization"
-            }
-          },
-          {
-            "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "What counts as a document?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Any E-Sign document you create and send counts toward your monthly limit. Drafts that are never sent do not count."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Can I upgrade or downgrade?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes — upgrades take effect immediately; downgrades take effect at the start of your next billing cycle. Your data is never deleted."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is there a free trial for Pro?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Pro is completely free during our beta. After the beta period ends you will be given 30 days notice before any charges begin."
-                }
-              }
-            ]
           }
         ]
       }
