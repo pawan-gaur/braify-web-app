@@ -19,10 +19,18 @@ cd ../braify-web-services && mvn spring-boot:run
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server with hot reload |
-| `npm run build` | Production bundle in `dist/` |
+| `npm run build` | Production bundle in `dist/`, then static HTML for the marketing pages in `dist/prerendered/` and `dist/llms.txt` (see below) |
 | `npm run preview` | Serve the built bundle locally |
 | `npm run lint` | ESLint. Errors fail CI; warnings are advisory |
 | `npm test` | Vitest unit tests (`src/**/*.test.{js,jsx}`, jsdom). They run in CI before every deploy |
+
+## Pre-rendered marketing pages
+Crawlers that don't run JavaScript (most AI crawlers) would otherwise see an empty page. So the build renders `/`, `/features/*` and `/trust` to static HTML with their own title, description, canonical URL and structured data, and writes `/llms.txt` (a plain-text product summary generated from the feature copy and `utils/plans.js`).
+
+- `src/prerender/entry.jsx` lists the pages and builds `llms.txt`. Add a page there, in `public/sitemap.xml` and in the nginx rule.
+- `scripts/prerender.mjs` writes the files. `dist/index.html` stays the empty app shell.
+- nginx serves them through `braify-web-services/ops/nginx/braify-prerender.conf`. Until that snippet is included on the server, the site behaves as before.
+- To check a build locally the way nginx will serve it: `npm run build && node scripts/serve-dist.mjs` (port 4180, no API).
 
 ## Configuration
 | Variable | Default | Purpose |

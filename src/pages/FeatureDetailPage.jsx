@@ -1,8 +1,9 @@
+import { useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import PublicNavbar, { BraiLogo } from '../components/layout/PublicNavbar'
 
 /* ─── Feature content map ───────────────────────────────────────────────── */
-const FEATURES = {
+export const FEATURES = {
   'pdf-builder': {
     label: 'PDF Builder',
     color: '#2F5BF0',
@@ -303,12 +304,18 @@ const FEATURE_NAV = [
   { slug: 'rest-api',        label: 'REST API' },
 ]
 
+/** <title> of a feature page — also used by the build-time pre-render (src/prerender/entry.jsx). */
+export const featureTitle = f => `${f.label}: ${f.tagline} — Braify`
+
 /* ═══ MAIN PAGE ════════════════════════════════════════════════════════════ */
 export default function FeatureDetailPage() {
   const { slug } = useParams()
   const navigate  = useNavigate()
 
   const f = FEATURES[slug]
+
+  // Runs after TitleManager's generic "Features — Braify"; matches the pre-rendered <title>.
+  useEffect(() => { if (f) document.title = featureTitle(f) }, [f])
 
   if (!f) {
     return (

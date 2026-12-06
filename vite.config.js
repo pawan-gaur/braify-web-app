@@ -26,7 +26,7 @@ function preloadLatinFont() {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), preloadLatinFont()],
   // pdf.js ships an ES-module worker; emit bundled workers (?worker imports) as ES modules
   // so they resolve correctly in the production build.
@@ -39,7 +39,8 @@ export default defineConfig({
     // no longer downloads grapesjs / swagger-ui / xlsx / pdfjs.
     rollupOptions: {
       output: {
-        manualChunks: {
+        // (not for the pre-render build — `vite build --ssr`, see scripts/prerender.mjs)
+        manualChunks: isSsrBuild ? undefined : {
           'react-vendor':   ['react', 'react-dom', 'react-router-dom'],
           'grapesjs':       ['grapesjs'],
           'swagger':        ['swagger-ui-react'],
@@ -68,4 +69,6 @@ export default defineConfig({
       },
     },
   },
-})
+  // The pre-render bundle runs in plain Node: bundle its dependencies instead of importing them.
+  ssr: { noExternal: true },
+}))

@@ -68,11 +68,13 @@ const InvoicingPage          = lazy(() => import('./pages/InvoicingPage'))
 const TrafficPage            = lazy(() => import('./pages/TrafficPage'))
 const InvoiceDetailPage      = lazy(() => import('./pages/InvoiceDetailPage'))
 const SupportTicketDetailPage = lazy(() => import('./pages/SupportTicketDetailPage'))
-const FeatureDetailPage      = lazy(() => import('./pages/FeatureDetailPage'))
+const loadFeatureDetailPage  = () => import('./pages/FeatureDetailPage')
+const FeatureDetailPage      = lazy(loadFeatureDetailPage)
 const PlatformSettingsPage         = lazy(() => import('./pages/PlatformSettingsPage'))
 const PlatformSecurityPoliciesPage = lazy(() => import('./pages/PlatformSecurityPoliciesPage'))
 const PlatformUserAccessPage       = lazy(() => import('./pages/PlatformUserAccessPage'))
-const TrustPage              = lazy(() => import('./pages/TrustPage'))
+const loadTrustPage          = () => import('./pages/TrustPage')
+const TrustPage              = lazy(loadTrustPage)
 const PrivacyPage            = lazy(() => import('./pages/PrivacyPage'))
 const TermsPage              = lazy(() => import('./pages/TermsPage'))
 const MyDocumentsPage        = lazy(() => import('./pages/MyDocumentsPage'))
@@ -83,6 +85,16 @@ const WebhooksPage           = lazy(() => import('./pages/WebhooksPage'))
 const BulkPdfPage            = lazy(() => import('./pages/BulkPdfPage'))
 const ShortLinkPage          = lazy(() => import('./pages/ShortLinkPage'))
 const PlatformMessagingPage  = lazy(() => import('./pages/PlatformMessagingPage'))
+
+/**
+ * Loads the chunk of a pre-rendered lazy page (scripts/prerender.mjs) before the app mounts, so
+ * main.jsx doesn't swap the static HTML for the route spinner while the chunk downloads.
+ */
+export function preloadPrerenderedRoute(pathname) {
+  if (pathname.startsWith('/features/')) return loadFeatureDetailPage()
+  if (pathname === '/trust' || pathname === '/security') return loadTrustPage()
+  return Promise.resolve()
+}
 
 /* Centered spinner shown while a lazy route chunk loads. */
 function RouteFallback() {
