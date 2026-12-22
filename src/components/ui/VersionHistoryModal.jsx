@@ -463,7 +463,7 @@ function VersionPanel({ version, full, side, isCurrent }) {
               </style>
             </head><body>${full.htmlContent || ""}</body></html>`}
             className="w-full h-full border-none"
-            sandbox="allow-same-origin allow-scripts"
+            sandbox=""
           />
         )}
       </div>
