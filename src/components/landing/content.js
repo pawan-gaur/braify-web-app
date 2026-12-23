@@ -206,7 +206,7 @@ export const FOOTER_COLS = [
   { heading: 'Product',   links: ['PDF Builder', 'Email Templates', 'E-Sign', 'Analytics', 'File Storage', 'API Keys', 'Version History', 'Audit Log', 'REST API'] },
   { heading: 'Solutions', links: ['Marketing', 'Finance', 'HR & Ops', 'Enterprise', 'Agencies'] },
   { heading: 'Resources', links: ['Documentation', 'Blog', 'Community', 'Changelog', 'Status'] },
-  { heading: 'Company',   links: ['About Us', 'Careers', 'Privacy Policy', 'Terms of Use', 'Contact'] },
+  { heading: 'Company',   links: ['About Us', 'Careers', 'Privacy Policy', 'Terms of Use', 'Refund Policy', 'Shipping Policy', 'Contact'] },
 ]
 
 export const SOCIALS = [
@@ -215,5 +215,5 @@ export const SOCIALS = [
 ]
 
 /* Legal pages this app actually has. Link targets left out render as "#". */
-export const LEGAL_LINKS = { 'Privacy Policy': '/privacy', 'Terms of Use': '/terms' }
+export const LEGAL_LINKS = { 'Privacy Policy': '/privacy', 'Terms of Use': '/terms', 'Refund Policy': '/refunds', 'Shipping Policy': '/shipping' }
 export const LEGAL_BAR = [['Privacy', '/privacy'], ['Terms', '/terms'], ['Security', '/trust'], ['Cookies', null]]

@@ -21,6 +21,8 @@ const TITLE_MAP = [
   { exact:  '/security',                title: 'Security & Trust' },
   { exact:  '/privacy',                 title: 'Privacy Policy' },
   { exact:  '/terms',                   title: 'Terms of Service' },
+  { exact:  '/refunds',                 title: 'Refund and Cancellation Policy' },
+  { exact:  '/shipping',                title: 'Shipping and Delivery Policy' },
   { exact:  '/settings/billing',        title: 'Plan & Billing' },
   { exact:  '/settings/webhooks',       title: 'Webhooks' },
   { exact:  '/bulk-pdf',                title: 'Bulk PDF' },

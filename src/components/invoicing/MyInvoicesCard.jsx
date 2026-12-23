@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react'
-import { myInvoices, myCreditNotes, myInvoicePdf, myInvoiceUsageXlsx, myCreditNotePdf } from '../../services/api'
+import { myInvoices, myInvoicePay, myInvoicePayRefresh, myCreditNotes, myInvoicePdf, myInvoiceUsageXlsx, myCreditNotePdf } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 import { formatMoney, fmtPeriod, saveBlob, invoiceFileName } from '../../utils/invoicing'
+import { openRazorpay } from '../../utils/razorpay'
 import InvoiceStatusBadge from './InvoiceStatusBadge'
+
+const CONFIRM_TRIES = 5
+const CONFIRM_DELAY_MS = 2000
 
 /** Org Admin → Plan & billing: invoices and credit notes from Braify (issued only). */
 export default function MyInvoicesCard() {
   const toast = useToast()
   const [invoices, setInvoices] = useState(null)
   const [notes, setNotes] = useState([])
+  const [paying, setPaying] = useState('')   // id of the invoice being paid
   useEffect(() => {
     myInvoices().then(setInvoices).catch(() => setInvoices([]))
     myCreditNotes().then(setNotes).catch(() => setNotes([]))
@@ -17,6 +22,39 @@ export default function MyInvoicesCard() {
 
   const get = async (fn, name) => {
     try { saveBlob(await fn(), name) } catch (err) { toast.error(err.message) }
+  }
+
+  /** Asks the server to confirm with Razorpay; capture can take a few seconds. */
+  const confirmPayment = async (before) => {
+    for (let i = 0; i < CONFIRM_TRIES; i++) {
+      if (i > 0) await new Promise(r => setTimeout(r, CONFIRM_DELAY_MS))
+      const now = await myInvoicePayRefresh(before.id)
+      if (Number(now.balance) < Number(before.balance)) {
+        setInvoices(list => list.map(x => x.id === now.id ? now : x))
+        return true
+      }
+    }
+    return false
+  }
+
+  const pay = async (inv) => {
+    setPaying(inv.id)
+    let sent = false
+    try {
+      sent = await openRazorpay(await myInvoicePay(inv.id))
+      if (!sent) return
+      if (await confirmPayment(inv)) toast.success(`Payment received for ${inv.number}. Thank you!`)
+      else toast.info(`Payment sent for ${inv.number}. It will show here once it is confirmed, so please don’t pay again.`)
+    } catch (err) {
+      if (sent) {
+        toast.info(`Payment sent for ${inv.number}, but we couldn’t confirm it yet. Please don’t pay again; refresh in a few minutes.`)
+      } else {
+        toast.error(err.message)
+        myInvoices().then(setInvoices).catch(() => {})   // it may have been paid elsewhere
+      }
+    } finally {
+      setPaying('')
+    }
   }
   const outstanding = invoices.filter(i => ['ISSUED', 'PARTIALLY_PAID', 'OVERDUE'].includes(i.status))
 
@@ -40,7 +78,13 @@ export default function MyInvoicesCard() {
           <tbody>
             {invoices.map(i => (
               <tr key={i.id} className="border-b border-ink-8/60 dark:border-gray-700/60">
-                <td className="px-5 py-3 font-mono text-xs font-semibold">{i.number}</td>
+                {/* Pay now sits in the first column so it's visible without scrolling the table sideways. */}
+                <td className="px-5 py-3"><div className="font-mono text-xs font-semibold whitespace-nowrap">{i.number}</div>
+                  {i.payableOnline && (
+                    <button className="btn btn-primary btn-sm mt-2 whitespace-nowrap" disabled={!!paying} onClick={() => pay(i)} aria-label={`Pay invoice ${i.number}`}>
+                      {paying === i.id ? 'Paying…' : 'Pay now'}</button>
+                  )}
+                </td>
                 <td className="px-5 py-3 whitespace-nowrap">{fmtPeriod(i.periodFrom, i.periodTo)}</td>
                 <td className="px-5 py-3"><InvoiceStatusBadge status={i.status} />
                   {i.creditNoteNumber && <div className="text-[11px] text-ink-4 mt-0.5">credit note {i.creditNoteNumber}</div>}</td>

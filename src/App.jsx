@@ -77,6 +77,8 @@ const loadTrustPage          = () => import('./pages/TrustPage')
 const TrustPage              = lazy(loadTrustPage)
 const PrivacyPage            = lazy(() => import('./pages/PrivacyPage'))
 const TermsPage              = lazy(() => import('./pages/TermsPage'))
+const RefundPolicyPage       = lazy(() => import('./pages/RefundPolicyPage'))
+const ShippingPolicyPage     = lazy(() => import('./pages/ShippingPolicyPage'))
 const MyDocumentsPage        = lazy(() => import('./pages/MyDocumentsPage'))
 const SignerAccountPage      = lazy(() => import('./pages/SignerAccountPage'))
 const SignerDashboardPage    = lazy(() => import('./pages/SignerDashboardPage'))
@@ -333,6 +335,8 @@ function AppRoutes() {
       <Route path="/security" element={<TrustPage />} />
       <Route path="/privacy"  element={<PrivacyPage />} />
       <Route path="/terms"    element={<TermsPage />} />
+      <Route path="/refunds"  element={<RefundPolicyPage />} />
+      <Route path="/shipping" element={<ShippingPolicyPage />} />
       <Route path="/accept-invite"   element={<AcceptInvitePage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password"  element={<ResetPasswordPage />} />
