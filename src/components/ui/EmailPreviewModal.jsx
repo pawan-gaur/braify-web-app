@@ -10,7 +10,7 @@ function fillSampleData(html = '', placeholders = []) {
       border-radius:3px;padding:0 3px;font-style:italic;">${p}</span>`)
   }
   // catch any remaining {{…}} not in the list
-  result = result.replace(/\{\{([^}]+)\}\}/g, (_, name) =>
+  result = result.replace(/\{\{\{?([^{}]+)\}\}\}?/g, (_, name) =>
     `<span style="background:#fef3c7;color:#92400e;border-radius:3px;
       padding:0 3px;font-style:italic;">${name}</span>`)
   return result
@@ -59,9 +59,15 @@ export default function EmailPreviewModal({ template, onClose }) {
 
   /* Open in new tab */
   const handleOpenTab = () => {
-    const blob = new Blob([srcDoc], { type: 'text/html' })
+    // A blob: page runs on the app's origin, so template HTML must never be the page itself:
+    // it goes inside a fully sandboxed frame (no scripts, no access to this app's storage).
+    const attr = srcDoc.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    const page = '<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Email preview</title>'
+      + '<style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}</style></head>'
+      + `<body><iframe sandbox="" title="Email preview" srcdoc="${attr}"></iframe></body></html>`
+    const blob = new Blob([page], { type: 'text/html' })
     const url  = URL.createObjectURL(blob)
-    window.open(url, '_blank')
+    window.open(url, '_blank', 'noopener')
     // revoke after a short delay — the new tab needs time to load it
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
   }
@@ -213,7 +219,10 @@ export default function EmailPreviewModal({ template, onClose }) {
             <iframe
               ref={iframeRef}
               srcDoc={srcDoc}
-              sandbox="allow-same-origin allow-scripts"
+              // No allow-scripts: template HTML (ours, a colleague's or another org's shared
+              // template) must never run script on the app origin. allow-same-origin alone only
+              // lets onLoad below measure the content height.
+              sandbox="allow-same-origin"
               className="w-full border-none rounded-b-xl shadow-md bg-white"
               style={{ height: 600, display: 'block' }}
               title={`Email preview – ${template.name}`}

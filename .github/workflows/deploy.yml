@@ -44,11 +44,13 @@ jobs:
       # is a symlink switched atomically after the upload, so there is no empty-site window
       # and a rollback is one `ln -sfn` (see braify-web-services/ops/README.md).
       - name: Prepare release directory
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
         with:
           host:     ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key:      ${{ secrets.EC2_SSH_KEY }}
+          # SHA256 host-key fingerprint of the server; the step fails if the host doesn't match.
+          fingerprint: ${{ secrets.EC2_HOST_FINGERPRINT }}
           script: |
             set -e
             REL=/var/www/braify-web-app-releases
@@ -59,22 +61,26 @@ jobs:
 
       # ── 5. Upload dist into the new release ────────────────────────────
       - name: Upload dist
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@917f8b81dfc1ccd331fef9e2d61bdc6c8be94634 # v0.1.7
         with:
           host:     ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key:      ${{ secrets.EC2_SSH_KEY }}
+          # SHA256 host-key fingerprint of the server; the step fails if the host doesn't match.
+          fingerprint: ${{ secrets.EC2_HOST_FINGERPRINT }}
           source:   "dist/*"
           target:   "/var/www/braify-web-app-releases/${{ github.sha }}/"
           strip_components: 1
 
       # ── 6. Switch the live symlink, prune old releases, reload Nginx ───
       - name: Activate release
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
         with:
           host:     ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key:      ${{ secrets.EC2_SSH_KEY }}
+          # SHA256 host-key fingerprint of the server; the step fails if the host doesn't match.
+          fingerprint: ${{ secrets.EC2_HOST_FINGERPRINT }}
           script: |
             set -e
             REL=/var/www/braify-web-app-releases

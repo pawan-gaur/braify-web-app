@@ -535,7 +535,7 @@ export default function PreviewDataModal({ getHtml, getCss, meta, onClose }) {
                   title="Template preview"
                   srcDoc={iframeDoc}
                   className="w-full h-full border-none"
-                  sandbox="allow-same-origin allow-scripts"
+                  sandbox=""
                 />
               ) : (
                 <pre className="w-full h-full overflow-auto p-5 text-[11px] font-mono leading-relaxed

@@ -193,7 +193,7 @@ export default function TemplateBuilder({ initialTemplate, onSave, isSaving }) {
   })
 
   const refreshPlaceholders = useCallback((html) => {
-    const unique = [...new Set([...html.matchAll(/\{\{([^}]+)\}\}/g)].map(m => m[1].trim()))]
+    const unique = [...new Set([...html.matchAll(/\{\{\{?([^{}]+)\}\}\}?/g)].map(m => m[1].trim()))]
     setPlaceholders(unique)
   }, [])
 

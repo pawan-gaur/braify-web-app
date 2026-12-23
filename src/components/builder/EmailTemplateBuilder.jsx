@@ -147,7 +147,7 @@ export default function EmailTemplateBuilder({
 
   /* ── Placeholder extraction + broken-image detection ── */
   const refreshPlaceholders = useCallback((html) => {
-    const unique = [...new Set([...html.matchAll(/\{\{([^}]+)\}\}/g)].map(m => m[1].trim()))]
+    const unique = [...new Set([...html.matchAll(/\{\{\{?([^{}]+)\}\}\}?/g)].map(m => m[1].trim()))]
     setPlaceholders(unique)
     setBrokenImages(findBrokenImages(html))
   }, [])
