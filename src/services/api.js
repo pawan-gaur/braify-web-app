@@ -337,6 +337,8 @@ export const creditNotePdf             = (id)              => http.get(`/invoici
 export const creditNoteSend            = (id)              => http.post(`/invoicing/credit-notes/${id}/send`).then(r => r.data)
 // Org Admin: own organisation's invoices from Braify.
 export const myInvoices                = ()                => http.get('/my-invoices').then(r => r.data)
+export const myInvoicePay              = (id)              => http.post(`/my-invoices/${id}/pay`).then(r => r.data)
+export const myInvoicePayRefresh       = (id)              => http.post(`/my-invoices/${id}/pay/refresh`).then(r => r.data)
 export const myCreditNotes             = ()                => http.get('/my-invoices/credit-notes').then(r => r.data)
 export const myInvoicePdf              = (id)              => http.get(`/my-invoices/${id}/pdf`, { responseType: 'blob' }).then(r => r.data)
 export const myInvoiceUsageXlsx        = (id)              => http.get(`/my-invoices/${id}/usage.xlsx`, { responseType: 'blob' }).then(r => r.data)
