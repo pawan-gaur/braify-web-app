@@ -11,4 +11,6 @@
   <url><loc>https://braify.com/trust</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <url><loc>https://braify.com/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://braify.com/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://braify.com/refunds</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://braify.com/shipping</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

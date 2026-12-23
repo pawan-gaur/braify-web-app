@@ -10,7 +10,7 @@ import { API_BASE } from '../../services/api'
  * are not counted. Mounted only for signed-out visitors (App.jsx).
  */
 const TRACKED = [/^\/$/, /^\/get-started$/, /^\/contact-sales$/, /^\/features\/[\w-]+$/, /^\/trust$/, /^\/security$/,
-  /^\/privacy$/, /^\/terms$/, /^\/login$/]
+  /^\/privacy$/, /^\/terms$/, /^\/refunds$/, /^\/shipping$/, /^\/login$/]
 
 export function isTrackedPath(path) {
   return TRACKED.some(re => re.test(path))

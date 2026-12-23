@@ -4,13 +4,13 @@
  * Still a template: must be reviewed and adopted by qualified counsel before final publication.
  */
 import { Link } from 'react-router-dom'
-import LegalDoc, { Section } from '../components/legal/LegalDoc'
+import LegalDoc, { Fact, Section } from '../components/legal/LegalDoc'
 
 export default function PrivacyPage() {
   return (
     <LegalDoc title="Privacy Policy">
       <p className="mt-4 text-sm text-gray-600">
-        This Privacy Policy describes how <strong>[Braify Legal Entity]</strong> ("Braify", "we",
+        This Privacy Policy describes how <Fact name="legalName" label="Braify Legal Entity" /> ("Braify", "we",
         "us", or "our") collects, uses, discloses, retains, and protects personal data in connection
         with the Braify platform and related websites, applications, and services (collectively, the
         "Service"). It applies to visitors, account holders and their authorized users, and
@@ -46,6 +46,9 @@ export default function PrivacyPage() {
           <li><strong>Technical, security, and audit data:</strong> IP address, approximate location
             derived from it (country, region, and city), device and browser information, session
             identifiers, and immutable audit-log entries recording actions taken in the Service.</li>
+          <li><strong>Billing and payment data:</strong> billing name, address, tax ID, billing email
+            addresses, invoices, and payment references. Card details are entered directly with our
+            payment providers, Stripe and Razorpay; we do not receive or store card numbers.</li>
           <li><strong>Communications data:</strong> information you provide when you contact support,
             request a demonstration, or otherwise correspond with us.</li>
         </ul>
@@ -163,9 +166,9 @@ export default function PrivacyPage() {
       <Section heading="14. Contact us">
         <p>If you have questions or concerns about this Policy or our processing of personal data,
           contact <a href="mailto:privacy@braify.com" className="text-accent-600 hover:underline">privacy@braify.com</a>,
-          or write to <strong>[Braify Legal Entity, registered address]</strong>. Where required, our
+          or write to <Fact name="legalName" label="Braify Legal Entity" />, <Fact name="address" label="registered address" />. Where required, our
           Data Protection Officer and EU/UK representative can be reached at{' '}
-          <strong>[DPO / representative contact]</strong>.</p>
+          <Fact name="dataContact" label="DPO / representative contact" />.</p>
       </Section>
     </LegalDoc>
   )

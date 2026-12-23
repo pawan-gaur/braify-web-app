@@ -131,5 +131,7 @@ ${FAQ.map(({ q, a }) => `### ${q}\n${a}`).join('\n\n')}
 - [Security & trust](${SITE}/trust): compliance status, encryption, access control and audit trails
 - [Privacy policy](${SITE}/privacy)
 - [Terms of service](${SITE}/terms)
+- [Refund and cancellation policy](${SITE}/refunds)
+- [Shipping and delivery policy](${SITE}/shipping)
 `
 }

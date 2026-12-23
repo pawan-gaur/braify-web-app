@@ -3,14 +3,14 @@
  * genuine fill-in variables bracketed. Template: adopt only after review by qualified counsel.
  */
 import { Link } from 'react-router-dom'
-import LegalDoc, { Section } from '../components/legal/LegalDoc'
+import LegalDoc, { BillingEmail, Fact, Section } from '../components/legal/LegalDoc'
 
 export default function TermsPage() {
   return (
     <LegalDoc title="Terms of Service">
       <p className="mt-4 text-sm text-gray-600">
         These Terms of Service ("Terms") are a binding agreement between{' '}
-        <strong>[Braify Legal Entity]</strong> ("Braify", "we", "us") and the individual or entity
+        <Fact name="legalName" label="Braify Legal Entity" /> ("Braify", "we", "us") and the individual or entity
         that accesses or uses the Braify platform and related services (the "Service", and the user,
         "you" or "Customer"). By creating an account, accessing, or using the Service, you agree to
         these Terms and to our{' '}
@@ -82,8 +82,13 @@ export default function TermsPage() {
       <Section heading="7. Fees and payment">
         <p>You will pay the fees set out in your Order. Except as required by law or expressly stated,
           fees are non-refundable, and you are responsible for applicable taxes. Fees, billing cycles,
-          and any usage limits are described in your Order or plan. [Insert billing, renewal, and
-          late-payment terms.]</p>
+          and any usage limits are described in your Order or plan.</p>
+        <p>Subscriptions renew automatically for the same period until cancelled. Customers billed by
+          invoice pay each invoice in full, in its currency, by the due date printed on it. We may
+          suspend access under Section 13 if an undisputed amount stays unpaid after we remind you.
+          Cancellations and refunds are explained in our{' '}
+          <Link to="/refunds" className="text-accent-600 hover:underline">Refund and Cancellation
+          Policy</Link>. Billing questions: <BillingEmail />.</p>
       </Section>
 
       <Section heading="8. Intellectual property">
@@ -133,9 +138,9 @@ export default function TermsPage() {
       </Section>
 
       <Section heading="14. Governing law and dispute resolution">
-        <p>These Terms are governed by the laws of <strong>[Governing Law / jurisdiction]</strong>,
+        <p>These Terms are governed by the laws of <Fact name="governingLaw" label="Governing Law / jurisdiction" />,
           without regard to conflict-of-laws rules. The parties submit to the exclusive jurisdiction of
-          the courts of <strong>[venue]</strong>, except that either party may seek injunctive relief
+          the courts of <Fact name="courts" label="venue" />, except that either party may seek injunctive relief
           in any court of competent jurisdiction. [Insert any arbitration provision if applicable.]</p>
       </Section>
 
